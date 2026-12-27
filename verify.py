@@ -195,7 +195,7 @@ def tree(base=ROOT):
     for dirpath, dirnames, filenames in os.walk(base):
         r = rel(dirpath, base)
         if r == '.':
-            dirnames[:] = [d for d in dirnames if d not in IGNORED_TOP and d not in IGNORED_ANY]
+            dirnames[:] = [d for d in dirnames if d != ".git" and d not in IGNORED_TOP and d not in IGNORED_ANY]
             filenames = [f for f in filenames if f not in IGNORED_TOP]
         else:
             dirnames[:] = [d for d in dirnames if d not in IGNORED_ANY]
