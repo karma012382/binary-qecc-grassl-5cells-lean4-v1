@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{url}
+\emergencystretch=3em
+\sloppy
+\renewcommand{\_}{\textunderscore\allowbreak}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\qc}[3]{[\![#1,#2,#3]\!]}
+\newcommand{\qcc}[2]{[\![#1,#2]\!]}
+
+\title{No qubit stabilizer code $\qc{n}{n-9}{4}$ for $34 \le n \le 38$:\\ an axiom-free Lean~4 proof}
+\author{Kangsu Kim\\ K\(\Lambda\)RMA Research\\ ORCID 0009-0003-3133-8151\\ \texttt{KARMA082@proton.me}}
+\date{2026-12-27}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In M.~Grassl's table of qubit codes the five consecutive cells $\qcc{34}{25}$, $\qcc{35}{26}$,
+$\qcc{36}{27}$, $\qcc{37}{28}$, $\qcc{38}{29}$ have lower bound~3 and upper bound~4 (codetables.de,
+accessed 2026-12-27), and the certified atlas of B.~Sanchez (doi:10.5281/zenodo.25509625) lists the same
+interval; the largest minimum distance of these cells was undetermined. We prove that no qubit stabilizer
+code $\qc{n}{n-9}{4}$ exists for $34 \le n \le 38$, degenerate codes included. With the distance-3 codes
+of Grassl's table, the largest minimum distance of a qubit stabilizer code in each of the five cells is~3. The proof combines the
+linear identities of the weight, dual and shadow enumerators with local moment inequalities of a fixed
+stabilizer element and, in one branch, a full-support Plotkin argument; its 224 certificate steps
+are integers. Everything is formalized in Lean~4 (v4.37.1) without Mathlib, and every one of the
+1,889 declarations is free of axioms (\lean{\#print axioms}, a direct trace, \lean{leanchecker}, and
+\lean{nanoda} with no permitted axioms).
+\end{abstract}
+
+\section{Introduction}
+
+A qubit stabilizer code $\qc{n}{k}{d}$ encodes $k$ qubits into $n$ and corrects every error of weight less
+than $d/2$. Stabilizer codes were introduced by Gottesman~\cite{Go} and by Calderbank, Rains, Shor and
+Sloane~\cite{CRSS}; quantum weight enumerators and their MacWilliams identity go back to Shor and
+Laflamme~\cite{SL} and Rains~\cite{Ra98}, shadow enumerators to Rains~\cite{Ra99}. Grassl's tables~\cite{Gr} list, for each $n$ and $k$, the best known lower and upper bounds on
+the largest possible $d$. For $n-k=9$ and $n=34,\dots,38$, the table gives $3 \le d \le 4$. We close these
+five cells.
+
+In the same row $n - k = 9$ of Grassl's table (accessed 2026-12-27), the cells $\qcc{29}{20}$ to $\qcc{33}{24}$ and $\qcc{39}{30}$ still have lower bound 3 and upper bound 4. The upper bound for $\qcc{40}{31}$ is 3.
+
+\begin{theorem}\label{thm:main}
+Let $34 \le n \le 38$ and $k=n-9$. Every $\qcc{n}{k}$ qubit stabilizer code has distance at most~3.
+\end{theorem}
+
+The theorem includes degenerate codes. The lower bound $d=3$ is attained by the codes listed
+in~\cite{Gr}; they are not part of this work. The upper bounds of~\cite{Gr} for $n \le 100$ come mostly
+from linear programming with the enumerator and shadow constraints (a program of E.~Rains,
+see~\cite{Gr}). The proof below adds two kinds of inequalities to these constraints: moment inequalities
+relative to a fixed element of the stabilizer, and, for the even branch of $\qcc{34}{25}$, pair counts of
+the elements of full weight.
+
+All statements and proofs are formalized in Lean~4 (v4.37.1) without Mathlib. The certificate data are
+lists of integers that the Lean kernel checks by evaluation (\lean{decide +kernel}); their soundness is a
+Lean theorem about all stabilizer codes.
+
+\section{Definitions}
+
+A Pauli operator on $n$ qubits modulo phase is a vector of $(\mathbb{F}_2^2)^n$, written as a list of pairs
+$(x,z)$ with $X=(1,0)$, $Z=(0,1)$, $Y=(1,1)$. The product is the letterwise sum (\lean{padd}), the
+symplectic form is $\langle u,v\rangle=\sum_i (x_i z'_i + z_i x'_i) \bmod 2$ (\lean{psym}; $u$ and $v$
+commute iff it is~0), and the weight (\lean{pwt}) counts the positions that are not the identity.
+
+\begin{definition}[stabilizer code]
+\lean{IsStabilizerCode n k C} holds for a set $C$ of Pauli vectors (a Boolean function on lists) if every
+element has length $n$, $C$ contains the identity, is closed under products, its elements commute
+pairwise, it has $2^{n-k}$ elements and $k \le n$.
+\end{definition}
+
+\begin{definition}[distance]
+\lean{DistanceAtLeast n C d} holds if every error $e$ of length $n$ with $1 \le \mathrm{wt}(e) < d$ lies
+in $C$ or anticommutes with some element of $C$.
+This is the Knill--Laflamme condition~\cite{KL} for the stabilizer code with stabilizer $C$; errors in the
+stabilizer are harmless, so degenerate codes are included.
+For $k \ge 1$ this condition says that the usual minimum distance is at least $d$, including for degenerate codes. For $k = 0$ the condition holds for every $d$. The usual convention in that case uses the least nonzero weight of the stabilizer. The main theorems have $k \ge 25$.
+\end{definition}
+
+As a check of the definitions, the Lean file
+\lean{Example.lean} proves that $\{IIII, XXXX, ZZZZ, YYYY\}$ is a $\qcc{4}{2}$ stabilizer code with
+distance at least~2 and not at least~3.
+
+\section{Main results}
+
+Lean names of the results:
+\begin{itemize}
+\item \lean{distance\_le\_three\_34\_25}, \lean{distance\_le\_three\_35\_26},
+  \lean{distance\_le\_three\_36\_27}, \lean{distance\_le\_three\_37\_28},
+  \lean{distance\_le\_three\_38\_29}: an $\qcc{n}{n-9}$ code with distance at least $d$ has $d \le 3$;
+\item \lean{no\_distance\_four}: for $34 \le n \le 38$ and $k+9=n$ no stabilizer code has distance at
+  least~4;
+\item \lean{no\_oversized}, \lean{distance\_mono}: $k \le n$, and monotonicity of the distance condition;
+\item \lean{fourTwoTwo\_code}, \lean{fourTwoTwo\_distance}, \lean{fourTwoTwo\_not\_three}: the
+  $\qc{4}{2}{2}$ example.
+\end{itemize}
+The exact statements, with the 25 definitions they use, are in \lean{STATEMENTS.txt}.
+
+\section{Proof}
+
+\subsection{From qubits to GF(4)}
+
+The map $(x,z) \mapsto x+\omega z$ sends Pauli letters to $\mathrm{GF}(4)=\{0,1,\omega,\bar\omega\}$, products
+to sums, and the symplectic form to the trace-Hermitian form
+$\chi(a,b)=(-1)^{\mathrm{tr}(a\bar b)}$~\cite{CRSS}. A stabilizer code becomes an additive code
+$S \subseteq \mathrm{GF}(4)^n$ with $S \subseteq S^\perp$, $|S|=2^{n-k}$, and the distance condition
+becomes: every element of $S^\perp$ of weight 1, 2 or 3 lies in $S$ (\lean{PauliBridge.lean}). For our
+cells $|S|=512$.
+
+\subsection{Enumerators}
+
+Let $A_i$, $B_i$ be the numbers of elements of weight $i$ of $S$ and of $S^\perp$, and $S_j$ the number of
+elements of weight $j$ of the shadow $\mathrm{Sh}(S)=\{e : \chi(s,e)=(-1)^{\mathrm{wt}\, s}\ \text{for all}\
+s\in S\}$. With the Krawtchouk numbers $K_j(i)$ of the quaternary Hamming scheme,
+\begin{itemize}
+\item $\sum_i A_i K_j(i) = |S|\, B_j$ (quantum MacWilliams identity~\cite{Ra98}),
+\item $\sum_i (-1)^i A_i K_j(i) = |S|\, S_j \ge 0$ (shadow identity~\cite{Ra99}),
+\item $B_j \ge A_j$, and $A_i=B_i$ for $i<4$ under distance~4.
+\end{itemize}
+Under the distance assumption we call $S$ pure if $A_1 = A_2 = A_3 = 0$. Equivalently, $S^\perp$ has no nonzero element of weight below 4.
+
+The three facts listed above are proved in Lean from the definitions (\lean{Coding/Additive.lean},
+\lean{Coding/Shadow.lean}). Two more facts are used: $S_0 \in \{0,1\}$, and, when the code is pure,
+$2S_2 \le n$, because the supports of two different shadow elements of weight~2 would otherwise meet and
+their sum would be a nonzero element of $S^\perp$ of weight at most~3
+(\lean{Method/ShadowWeightTwo.lean}).
+
+\subsection{Branches}
+
+The zero vector lies in the shadow ($t=S_0=1$) or not ($t=0$). If $t=1$, every element of $S$ has even
+weight. Each cell therefore splits into the two branches $(n,0)$, $(n,1)$. A branch is a list of steps ending in a contradiction. Each preceding step removes a possible weight $i$ of $S$ or bounds a pair count. The 224 steps include three pair-count steps in the even branch of $\qcc{34}{25}$ (Section 4.6). In the branches $(37,1)$, $(38,1)$ and $(34,1)$ the odd weights are removed at
+the start.
+
+\subsection{Global steps}
+
+Write the identities of Section 4.2 as rows: $512(B_j-A_j)=0$ for $j\le 3$,
+$512(S_0-tA_0)=0$, $512\,S_j\ge 0$ for $j=1,2,3$, $512(B_4-A_4)\ge 0$, and the hypothesis row $A_i - A_0 \ge 0$ when testing weight $i$. The row $512 (\lfloor n/2\rfloor A_0 - S_2) \ge 0$ is available only after the weights 1, 2 and 3 have been excluded. The hypothesis row does not need this. A global step is an integer
+combination $L$ of the rows (free multipliers for equations, nonnegative ones for inequalities) with
+$L(0)<0$ and $L(k)\le 0$ for every remaining weight $k$; since $A_0=1$ and $A_k\ge 0$,
+$\sum_k L(k)A_k\ge 0$ is impossible (\lean{Method/GlobalStep.lean}). With the row $A_i-A_0\ge 0$, the
+same test excludes $A_i\ge 1$ and removes the weight~$i$.
+
+\subsection{Local steps}
+
+Let $a\in S$ have weight $i$. For $b\in S$ let $x,z,w$ be the numbers of positions in the support of $a$
+where $b$ is $0$, equal to $a$, or different from both, and $y$ the number of nonzero positions of $b$
+outside the support.
+Local steps are used only after weights 1, 2 and 3 have been excluded. Parity may already exclude weights 1 and 3 at the start. Global steps remove all remaining weights below 4 except zero, without using the row $\lfloor n/2\rfloor A_0 - S_2$. Since $A_j = B_j$ for $j \le 3$, $S^\perp$ then has no nonzero element of weight below 4, so $S$ is pure. Branch $(37,1)$ ends immediately without using this row or a local step.
+
+For a pure $S$, every function of at most three coordinates has the
+same average over $S$ as over the whole space, so for $r+s+l\le 3$
+\[
+4^{r+s+l}\sum_{b\in S}\binom{x_b}{r}\binom{z_b}{s}\binom{y_b}{l}
+  = |S|\binom{i}{r+s}\binom{r+s}{r}\binom{n-i}{l}3^l
+\]
+(\lean{Method/Moments.lean}). For a polynomial
+$P(x,z,y)=\sum_k c_k\binom{x}{r_k}\binom{z}{s_k}\binom{y}{l_k}$ this gives $\sum_{b\in S}P=R$ with an
+explicit $R$. The translation $b\mapsto b+a$ exchanges $x$ and $z$. After removing $b=0$ and $b=a$, every
+remaining $b$ has a weight $z+w+y$ and a translate weight $x+w+y$ among the remaining weights, and $w$ is
+even. If $P(x,z,y)+P(z,x,y)\le 0$ for all $(x, z, w, y)$ that occur in this way while $R-P(i,0,0)-P(0,i,0)>0$, then $a$ cannot
+exist (\lean{Method/LocalStep.lean}).
+
+\subsection{The even branch of $\qcc{34}{25}$}
+
+Let $\varphi(u)=[u\in S,\ \mathrm{wt}\,u=34]$, $m=\sum\varphi=A_{34}$, and
+$T(a)=\sum_u\varphi(u)\varphi(u+a)$. Then $\sum_a T(a)=m^2$, $T(0)=m$, $T(a)=0$ for $a\notin S$, and
+$T(a)$ is even for $a\ne 0$ (the involution $u\mapsto u+a$ has no fixed point). Three local steps, each with the hypothesis $T(a) \ge 2c$ as an additional row, give $T(a)<2c$ and hence $T(a)\le 2c-2$ with $c=2,4,3$, i.e.\ $T(a)\le 2,6,4$ for $a$ of weight 18, 20 or 22, respectively (\lean{Method/LocalStepExtra.lean}). At this point parity ($t = 1$) has excluded every odd weight, and the even weights from 2 through 16 have been removed. Thus every $a \ne 0$ with $T(a) > 0$ has weight 18, 20, 22 or at least 24.
+
+The sum of pair
+distances satisfies $3\sum_{u,v}\varphi(u)\varphi(v)\,\mathrm{wt}(u+v)\le 2\cdot 34\cdot m^2$ (full-support
+Plotkin bound, by induction over the coordinates from $(f_1+f_2+f_3)^2\le 3(f_1^2+f_2^2+f_3^2)$);
+together with the bounds on $T(a)$ and $4(m-22)^2\ge 0$ this gives
+\[
+1936+36A_{18}+72A_{20}+24A_{22}-104A_{34}\ge 0
+\]
+(\lean{plotkin34}). A local step with this extra row (constant $1936-104=1832$ from the two elements $0$
+and $a$, multiplier 5400) removes the weight~34, and a global step ends the branch
+(\lean{Method/EvenBranch34.lean}).
+
+\subsection{The certificates}
+
+The branches $(34,0)$, $(34,1)$, $(35,0)$, $(35,1)$, $(36,0)$, $(36,1)$, $(37,0)$, $(37,1)$, $(38,0)$,
+$(38,1)$ have 21, 13, 24, 31, 26, 32, 30, 1, 31 and 15 steps, 224 in all. The multipliers are
+integers stored in \lean{Certificates/}; each step is a Boolean test evaluated by the Lean kernel
+(\lean{decide +kernel}), and \lean{Method/Branch.lean} proves that a successful test of all steps
+contradicts the existence of the stabilizer. \lean{Main.lean} combines the two branches of each cell.
+
+\section{Formal verification}
+
+The Lean development has 30 modules, Lean~4.37.1 core only, built serially with
+\lean{autoImplicit=false} and \lean{warningAsError=true}. \lean{verify.py} runs \lean{\#print axioms} on
+all 1,889 declarations of the package and traces every declaration directly to the constants it uses
+(1,230 theorems, 0 axioms; compiler auxiliaries are counted separately). The package is exported
+with \lean{leanexport} and accepted by the reference checker \lean{leanchecker} and by the independent
+kernel \lean{nanoda} with \lean{permitted\_axioms []} (2,840 declarations). The statements of the
+11 theorems and the 25 definitions they depend on are printed by Lean and compared with
+\lean{STATEMENTS.txt}. \lean{verify.py {-}{-}force-fail} plants faults one at a time (a \lean{sorry}, an
+axiom, a weakened statement, a changed literal in the export, a changed byte, a planted error in each
+row of the integer checker, and others) and checks that each one is rejected.
+
+\section{Independent integer checks}
+
+\lean{check/integer\_check.py} uses Python integers only (no floating-point operation) and shares no code
+with the Lean development. It recomputes the Krawtchouk numbers in two ways, verifies the MacWilliams and
+shadow identities and the three-position moments by listing all Pauli vectors of small codes (among them
+the $\qc{6}{0}{4}$ hexacode), checks that \lean{data/certificates.json} equals the integer lists of the
+Lean modules, and re-checks every step of the ten branches with its own formulas (43,693 checks in
+all, \lean{BAD=0}).
+
+\section{Related work}
+
+Calderbank, Rains, Shor and Sloane~\cite{CRSS} introduced the description of stabilizer codes by additive
+codes over GF(4). Shor and Laflamme~\cite{SL} and Rains~\cite{Ra98} introduced quantum weight enumerators. Rains~\cite{Ra99} introduced shadow enumerators. The certified
+atlas of Sanchez~\cite{Sa} lists the interval $3..4$ for the five cells. Other recent work on Grassl's
+table concerns other lengths or dimensions: de Messieres (doi:10.5281/zenodo.25250682), Turgut
+(doi:10.5281/zenodo.25647439), Girard (arXiv:2611.08744), Anglès Munné and Huber (arXiv:2603.19901), and
+Lai (arXiv:2610.37894).
+
+Kocupyr (doi:10.5281/zenodo.25249415) previously formalized the binary quantum MacWilliams identity and the nonnegativity of Rains's shadow enumerator in Lean 4. The same record proves linear-programming upper bounds for 1,355 cells, all of length at least 68.
+
+For $n - k = 10$, Bartoli, Marcugini and Pambianco (arXiv:0912.4461) ruled out quantum caps of sizes 37 and 39 in $\mathrm{PG}(4,4)$. This excludes $\mathrm{GF}(4)$-linear codes with parameters $\qc{37}{27}{4}$ or $\qc{39}{29}{4}$. For $n - k = 9$, the additive stabilizer has size $2^9$, which is not a power of four. It cannot be $\mathrm{GF}(4)$-linear, so the quantum cap argument does not apply.
+
+\section*{AI-assisted research disclosure}
+
+Large language models---Claude Opus (Anthropic), Gemini (Google), and GPT/Codex (OpenAI)---were used in this research for proof and certificate search, exact-integer verification, axiom-free Lean 4 formalization, and manuscript drafting and editing, with independent cross-verification by models from separate providers. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.
+
+\newpage
+\begin{thebibliography}{CRSS}
+\bibitem{CRSS} A.~R. Calderbank, E.~M. Rains, P.~W. Shor, N.~J.~A. Sloane, Quantum error correction via
+  codes over GF(4), \emph{IEEE Trans. Inform. Theory} 44 (1998) 1369--1387.
+\bibitem{Go} D.~Gottesman, Stabilizer codes and quantum error correction, PhD thesis, California
+  Institute of Technology (1997), arXiv:quant-ph/9705052.
+\bibitem{Gr} M.~Grassl, Bounds on the minimum distance of linear codes and quantum codes,
+  \mbox{\url{https://www.codetables.de}} (accessed 2026-12-27).
+\bibitem{KL} E.~Knill, R.~Laflamme, Theory of quantum error-correcting codes, \emph{Phys. Rev. A} 55
+  (1997) 900--911.
+\bibitem{Ra98} E.~M. Rains, Quantum weight enumerators, \emph{IEEE Trans. Inform. Theory} 44 (1998)
+  1388--1394.
+\bibitem{Ra99} E.~M. Rains, Quantum shadow enumerators, \emph{IEEE Trans. Inform. Theory} 45 (1999)
+  2361--2366.
+\bibitem{SL} P.~W. Shor, R.~Laflamme, Quantum analog of the MacWilliams identities for classical coding
+  theory, \emph{Phys. Rev. Lett.} 78 (1997) 1600--1602.
+\bibitem{Sa} B.~Sanchez, Certified distance bounds for additive stabilizer codes through length sixty,
+  Zenodo, doi:10.5281/zenodo.25509625 (2026).
+\end{thebibliography}
+
+\end{document}

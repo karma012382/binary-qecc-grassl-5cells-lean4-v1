@@ -1,0 +1,11 @@
+name = "binary-qecc-grassl-5cells-lean4"
+version = "1.0.0"
+defaultTargets = ["BinaryQECC"]
+srcDir = "src"
+moreLeanArgs = ["-j1"]
+leanOptions = {autoImplicit = false, warningAsError = true}
+
+[[lean_lib]]
+name = "BinaryQECC"
+roots = ["BinaryQECC"]
+globs = ["BinaryQECC", "BinaryQECC.+"]

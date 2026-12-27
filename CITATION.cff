@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite it as below."
+title: "No qubit stabilizer code [[n, n-9, 4]] for 34 <= n <= 38: an axiom-free Lean 4 proof"
+version: "1.0.0"
+date-released: 2026-12-27
+license: MIT
+type: software
+authors:
+  - family-names: Kim
+    given-names: Kangsu
+    affiliation: "KΛRMA Research"
+    orcid: "https://orcid.org/0009-0003-3133-8151"
+    email: KARMA082@proton.me
+keywords:
+  - quantum error correction
+  - stabilizer codes
+  - shadow enumerator
+  - Lean 4
+  - formal verification
+abstract: >-
+  The five cells [[34,25]], [[35,26]], [[36,27]], [[37,28]], [[38,29]] of Grassl's table of qubit
+  codes (codetables.de, accessed 2026-12-27) have lower bound 3 and upper bound 4. This package
+  proves in Lean 4 (v4.37.1, no Mathlib, no axioms) that no qubit stabilizer code [[n, n-9, 4]]
+  exists for 34 <= n <= 38, degenerate codes included, so the largest minimum distance of a qubit stabilizer code in
+  each of the five cells is 3.

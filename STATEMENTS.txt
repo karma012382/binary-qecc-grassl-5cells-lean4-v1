@@ -1,0 +1,220 @@
+== definitions 25 (def 24, inductive 1) ==
+[BinaryQECC.Definitions]
+def BinaryQECC.DistanceAtLeast : Nat → (List BinaryQECC.Pauli → Bool) → Nat → Prop :=
+  fun n C d =>
+  ∀ (e : List BinaryQECC.Pauli),
+    Eq e.length n →
+      instLENat.le 1 (BinaryQECC.pwt e) →
+        instLTNat.lt (BinaryQECC.pwt e) d → Or (Eq (C e) Bool.true) (Not (BinaryQECC.InPerp n C e))
+
+[BinaryQECC.Definitions]
+def BinaryQECC.InPerp : Nat → (List BinaryQECC.Pauli → Bool) → List BinaryQECC.Pauli → Prop :=
+  fun n C e =>
+  And (Eq e.length n)
+    (∀ (c : List BinaryQECC.Pauli),
+      Eq c.length n → Eq (C c) Bool.true → Eq (BinaryQECC.psym c e) Bool.false)
+
+[BinaryQECC.Definitions]
+inductive BinaryQECC.IsStabilizerCode : Nat → Nat → (List BinaryQECC.Pauli → Bool) → Prop
+  | BinaryQECC.IsStabilizerCode.mk : ∀ {n k : Nat} {C : List BinaryQECC.Pauli → Bool},
+  (∀ (c : List BinaryQECC.Pauli), Eq (C c) Bool.true → Eq c.length n) →
+    Eq (C (BinaryQECC.pzero n)) Bool.true →
+      (∀ (c c' : List BinaryQECC.Pauli),
+          Eq (C c) Bool.true → Eq (C c') Bool.true → Eq (C (BinaryQECC.padd c c')) Bool.true) →
+        (∀ (c c' : List BinaryQECC.Pauli),
+            Eq (C c) Bool.true → Eq (C c') Bool.true → Eq (BinaryQECC.psym c c') Bool.false) →
+          Eq (BinaryQECC.pcount n C) (instHPow.hPow 2 (instHSub.hSub n k)) →
+            instLENat.le k n → BinaryQECC.IsStabilizerCode n k C
+
+[BinaryQECC.Definitions]
+def BinaryQECC.Pauli : Type :=
+  Prod Bool Bool
+
+[BinaryQECC.Example]
+def BinaryQECC.allSame : BinaryQECC.Pauli → List BinaryQECC.Pauli → Bool :=
+  fun p x => List.brecOn x (BinaryQECC.allSame._f p)
+
+[BinaryQECC.Example]
+def BinaryQECC.allSame._f : BinaryQECC.Pauli → (x : List BinaryQECC.Pauli) → List.below x → Bool :=
+  fun p x f =>
+  BinaryQECC.allSame.match_1 (fun x => List.below x → Bool) x (fun _ x => Bool.true)
+    (fun q u x => (BinaryQECC.samePauli p q).and x.1) f
+
+[BinaryQECC.Example]
+def BinaryQECC.allSame.match_1 : (motive : List BinaryQECC.Pauli → Sort u_1) →
+  (x : List BinaryQECC.Pauli) →
+    (Unit → motive List.nil) →
+      ((q : BinaryQECC.Pauli) → (u : List BinaryQECC.Pauli) → motive (List.cons q u)) → motive x :=
+  fun motive x h_1 h_2 => List.casesOn x (h_1 Unit.unit) fun head tail => h_2 head tail
+
+[BinaryQECC.Definitions]
+def BinaryQECC.bx : Bool → Bool → Bool :=
+  fun x x_1 => BinaryQECC.bx.match_1 (fun x x_2 => Bool) x x_1 (fun b => b.not) fun b => b
+
+[BinaryQECC.Definitions]
+def BinaryQECC.bx.match_1 : (motive : Bool → Bool → Sort u_1) →
+  (x x_1 : Bool) →
+    ((b : Bool) → motive Bool.true b) → ((b : Bool) → motive Bool.false b) → motive x x_1 :=
+  fun motive x x_1 h_1 h_2 => Bool.casesOn x (h_2 x_1) (h_1 x_1)
+
+[BinaryQECC.Example]
+def BinaryQECC.fourTwoTwo : List BinaryQECC.Pauli → Bool :=
+  fun x =>
+  BinaryQECC.allSame.match_1 (fun x => Bool) x (fun _ => Bool.false) fun p u =>
+    (u.length.beq 3).and (BinaryQECC.allSame p u)
+
+[BinaryQECC.Definitions]
+def BinaryQECC.padd : List BinaryQECC.Pauli → List BinaryQECC.Pauli → List BinaryQECC.Pauli :=
+  fun x x_1 =>
+  List.brecOn (motive := fun x => List BinaryQECC.Pauli → List BinaryQECC.Pauli) x
+    BinaryQECC.padd._f x_1
+
+[BinaryQECC.Definitions]
+def BinaryQECC.padd._f : (x : List BinaryQECC.Pauli) →
+  List.below (motive := fun x => List BinaryQECC.Pauli → List BinaryQECC.Pauli) x →
+    List BinaryQECC.Pauli → List BinaryQECC.Pauli :=
+  fun x f x_1 =>
+  BinaryQECC.padd.match_1
+    (fun x x_2 =>
+      List.below (motive := fun x => List BinaryQECC.Pauli → List BinaryQECC.Pauli) x →
+        List BinaryQECC.Pauli)
+    x x_1 (fun x x_2 => List.nil) (fun head tail x => List.nil)
+    (fun p u q v x =>
+      List.cons { fst := BinaryQECC.bx p.fst q.fst, snd := BinaryQECC.bx p.snd q.snd } (x.1 v))
+    f
+
+[BinaryQECC.Definitions]
+def BinaryQECC.padd.match_1 : (motive : List BinaryQECC.Pauli → List BinaryQECC.Pauli → Sort u_1) →
+  (x x_1 : List BinaryQECC.Pauli) →
+    ((x : List BinaryQECC.Pauli) → motive List.nil x) →
+      ((head : BinaryQECC.Pauli) →
+          (tail : List BinaryQECC.Pauli) → motive (List.cons head tail) List.nil) →
+        ((p : BinaryQECC.Pauli) →
+            (u : List BinaryQECC.Pauli) →
+              (q : BinaryQECC.Pauli) →
+                (v : List BinaryQECC.Pauli) → motive (List.cons p u) (List.cons q v)) →
+          motive x x_1 :=
+  fun motive x x_1 h_1 h_2 h_3 =>
+  List.casesOn x (h_1 x_1) fun head tail =>
+    List.casesOn x_1 (h_2 head tail) fun head_1 tail_1 => h_3 head tail head_1 tail_1
+
+[BinaryQECC.Definitions]
+def BinaryQECC.pcount : Nat → (List BinaryQECC.Pauli → Bool) → Nat :=
+  fun x x_1 =>
+  Nat.brecOn (motive := fun x => (List BinaryQECC.Pauli → Bool) → Nat) x BinaryQECC.pcount._f x_1
+
+[BinaryQECC.Definitions]
+def BinaryQECC.pcount._f : (x : Nat) →
+  Nat.below (motive := fun x => (List BinaryQECC.Pauli → Bool) → Nat) x →
+    (List BinaryQECC.Pauli → Bool) → Nat :=
+  fun x f x_1 =>
+  BinaryQECC.pcount.match_1
+    (fun x x_2 => Nat.below (motive := fun x => (List BinaryQECC.Pauli → Bool) → Nat) x → Nat) x x_1
+    (fun C x => bif C List.nil then 1 else 0)
+    (fun n C x =>
+      instHAdd.hAdd
+        (instHAdd.hAdd
+          (instHAdd.hAdd (x.1 fun v => C (List.cons { fst := Bool.false, snd := Bool.false } v))
+            (x.1 fun v => C (List.cons { fst := Bool.true, snd := Bool.false } v)))
+          (x.1 fun v => C (List.cons { fst := Bool.false, snd := Bool.true } v)))
+        (x.1 fun v => C (List.cons { fst := Bool.true, snd := Bool.true } v)))
+    f
+
+[BinaryQECC.Definitions]
+def BinaryQECC.pcount.match_1 : (motive : Nat → (List BinaryQECC.Pauli → Bool) → Sort u_1) →
+  (x : Nat) →
+    (x_1 : List BinaryQECC.Pauli → Bool) →
+      ((C : List BinaryQECC.Pauli → Bool) → motive 0 C) →
+        ((n : Nat) → (C : List BinaryQECC.Pauli → Bool) → motive n.succ C) → motive x x_1 :=
+  fun motive x x_1 h_1 h_2 => Nat.casesOn x (h_1 x_1) fun n => h_2 n x_1
+
+[BinaryQECC.Definitions]
+def BinaryQECC.psym : List BinaryQECC.Pauli → List BinaryQECC.Pauli → Bool :=
+  fun x x_1 => List.brecOn (motive := fun x => List BinaryQECC.Pauli → Bool) x BinaryQECC.psym._f x_1
+
+[BinaryQECC.Definitions]
+def BinaryQECC.psym._f : (x : List BinaryQECC.Pauli) →
+  List.below (motive := fun x => List BinaryQECC.Pauli → Bool) x → List BinaryQECC.Pauli → Bool :=
+  fun x f x_1 =>
+  BinaryQECC.padd.match_1
+    (fun x x_2 => List.below (motive := fun x => List BinaryQECC.Pauli → Bool) x → Bool) x x_1
+    (fun x x_2 => Bool.false) (fun head tail x => Bool.false)
+    (fun p u q v x => BinaryQECC.bx (BinaryQECC.bx (p.fst.and q.snd) (p.snd.and q.fst)) (x.1 v)) f
+
+[BinaryQECC.Definitions]
+def BinaryQECC.pwt : List BinaryQECC.Pauli → Nat :=
+  fun x => List.brecOn x BinaryQECC.pwt._f
+
+[BinaryQECC.Definitions]
+def BinaryQECC.pwt._f : (x : List BinaryQECC.Pauli) → List.below x → Nat :=
+  fun x f =>
+  BinaryQECC.pwt.match_1 (fun x => List.below x → Nat) x (fun _ x => 0)
+    (fun p u x => instHAdd.hAdd x.1 (bif p.fst.or p.snd then 1 else 0)) f
+
+[BinaryQECC.Definitions]
+def BinaryQECC.pwt.match_1 : (motive : List BinaryQECC.Pauli → Sort u_1) →
+  (x : List BinaryQECC.Pauli) →
+    (Unit → motive List.nil) →
+      ((p : BinaryQECC.Pauli) → (u : List BinaryQECC.Pauli) → motive (List.cons p u)) → motive x :=
+  fun motive x h_1 h_2 => List.casesOn x (h_1 Unit.unit) fun head tail => h_2 head tail
+
+[BinaryQECC.Definitions]
+def BinaryQECC.pzero : Nat → List BinaryQECC.Pauli :=
+  fun x => Nat.brecOn x BinaryQECC.pzero._f
+
+[BinaryQECC.Definitions]
+def BinaryQECC.pzero._f : (x : Nat) → Nat.below x → List BinaryQECC.Pauli :=
+  fun x f =>
+  BinaryQECC.pzero.match_1 (fun x => Nat.below x → List BinaryQECC.Pauli) x (fun _ x => List.nil)
+    (fun n x => List.cons { fst := Bool.false, snd := Bool.false } x.1) f
+
+[BinaryQECC.Definitions]
+def BinaryQECC.pzero.match_1 : (motive : Nat → Sort u_1) → (x : Nat) → (Unit → motive 0) → ((n : Nat) → motive n.succ) → motive x :=
+  fun motive x h_1 h_2 => Nat.casesOn x (h_1 Unit.unit) fun n => h_2 n
+
+[BinaryQECC.Example]
+def BinaryQECC.samePauli : BinaryQECC.Pauli → BinaryQECC.Pauli → Bool :=
+  fun p q => (BinaryQECC.bx p.fst q.fst).not.and (BinaryQECC.bx p.snd q.snd).not
+
+== theorems 11 ==
+theorem BinaryQECC.distance_le_three_34_25 : ∀ {C : List BinaryQECC.Pauli → Bool},
+  BinaryQECC.IsStabilizerCode 34 25 C →
+    ∀ {d : Nat}, BinaryQECC.DistanceAtLeast 34 C d → instLENat.le d 3
+
+theorem BinaryQECC.distance_le_three_35_26 : ∀ {C : List BinaryQECC.Pauli → Bool},
+  BinaryQECC.IsStabilizerCode 35 26 C →
+    ∀ {d : Nat}, BinaryQECC.DistanceAtLeast 35 C d → instLENat.le d 3
+
+theorem BinaryQECC.distance_le_three_36_27 : ∀ {C : List BinaryQECC.Pauli → Bool},
+  BinaryQECC.IsStabilizerCode 36 27 C →
+    ∀ {d : Nat}, BinaryQECC.DistanceAtLeast 36 C d → instLENat.le d 3
+
+theorem BinaryQECC.distance_le_three_37_28 : ∀ {C : List BinaryQECC.Pauli → Bool},
+  BinaryQECC.IsStabilizerCode 37 28 C →
+    ∀ {d : Nat}, BinaryQECC.DistanceAtLeast 37 C d → instLENat.le d 3
+
+theorem BinaryQECC.distance_le_three_38_29 : ∀ {C : List BinaryQECC.Pauli → Bool},
+  BinaryQECC.IsStabilizerCode 38 29 C →
+    ∀ {d : Nat}, BinaryQECC.DistanceAtLeast 38 C d → instLENat.le d 3
+
+theorem BinaryQECC.no_distance_four : ∀ {n k : Nat},
+  instLENat.le 34 n →
+    instLENat.le n 38 →
+      Eq (instHAdd.hAdd k 9) n →
+        Not
+          (Exists fun C =>
+            And (BinaryQECC.IsStabilizerCode n k C) (BinaryQECC.DistanceAtLeast n C 4))
+
+theorem BinaryQECC.no_oversized : ∀ {n k : Nat} {C : List BinaryQECC.Pauli → Bool},
+  instLTNat.lt n k → Not (BinaryQECC.IsStabilizerCode n k C)
+
+theorem BinaryQECC.distance_mono : ∀ {n d d' : Nat} {C : List BinaryQECC.Pauli → Bool},
+  BinaryQECC.DistanceAtLeast n C d → instLENat.le d' d → BinaryQECC.DistanceAtLeast n C d'
+
+theorem BinaryQECC.fourTwoTwo_code : BinaryQECC.IsStabilizerCode 4 2 BinaryQECC.fourTwoTwo
+
+theorem BinaryQECC.fourTwoTwo_distance : BinaryQECC.DistanceAtLeast 4 BinaryQECC.fourTwoTwo 2
+
+theorem BinaryQECC.fourTwoTwo_not_three : Not (BinaryQECC.DistanceAtLeast 4 BinaryQECC.fourTwoTwo 3)
+
+STATEMENTS definitions=25 def=24 inductive=1 theorems=11 modules=2 other=0
