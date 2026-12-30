@@ -11,14 +11,14 @@ Steps of the normal run (all output is ASCII):
    2. hashes      every file against SHA256SUMS.txt (.lake/ and lake-manifest.json ignored)
    3. clean       text hygiene of every file: UTF-8 without byte order mark, one line-ending style,
                   no control or invisible format characters, non-ASCII characters only from the
-                  Unicode blocks of mathematical text (SUMMARY_KO.md: also Hangul), ASCII-only file
+                  Unicode blocks of mathematical text, ASCII-only file
                   names, configuration files, data and programs; MANUSCRIPT.pdf: a complete PDF file
                   without scripts, links or embedded files
    4. static      Lean sources: no sorry/axiom/native_decide/unsafe/..., imports only inside the
                   package, set_option only from a fixed list
    5. python      standard library only, FloatOps=0
    6. checker     check/integer_check.py: BAD=0, EXIT=0, the pinned number of checks
-   7. docs        README.md, MANUSCRIPT.md, MANUSCRIPT.tex, SUMMARY_KO.md, CITATION.cff carry the
+   7. docs        README.md, MANUSCRIPT.md, MANUSCRIPT.tex, CITATION.cff carry the
                   pinned numbers; the theorem order is the same in README.md, STATEMENTS.txt and PUBLIC
    8. tex         MANUSCRIPT.tex: environments, braces, citations, the sections of MANUSCRIPT.md
    9. build       serial `lake build +Module:olean`, one module at a time in import order;
@@ -62,9 +62,9 @@ SCAN_PINS = {'modules': 30, 'decls': 1889, 'theorems': 1230, 'aux': 36, 'reach':
 STMT_PINS = {'definitions': 25, 'def': 24, 'inductive': 1, 'theorems': 11, 'modules': 2, 'other': 0}
 NANODA_DECLS = 2840
 CHECKER_CHECKS = 43693
-LISTED_FILES = 47      # files listed in SHA256SUMS.txt (every file except SHA256SUMS.txt itself)
+LISTED_FILES = 46      # files listed in SHA256SUMS.txt (every file except SHA256SUMS.txt itself)
 
-REQUIRED = ['README.md', 'MANUSCRIPT.md', 'MANUSCRIPT.tex', 'MANUSCRIPT.pdf', 'SUMMARY_KO.md',
+REQUIRED = ['README.md', 'MANUSCRIPT.md', 'MANUSCRIPT.tex', 'MANUSCRIPT.pdf',
             'CITATION.cff', 'LICENSE', 'lean-toolchain', 'lakefile.toml', '.gitattributes', 'verify.py',
             'SHA256SUMS.txt', 'STATEMENTS.txt', 'check/integer_check.py', 'src/BinaryQECC/Definitions.lean',
             'tools/AxiomScan.lean', 'tools/AllAxioms.lean', 'tools/Statements.lean', 'data/certificates.json']
@@ -88,7 +88,6 @@ DOC_PINS = {
     'README.md': ['43,693', '1,889', '25', '30', '2,840', '11', '224', '1,230', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'reviewed all results, and take full responsibility for the content', 'Grassl', '25509625'],
     'MANUSCRIPT.md': ['43,693', '1,889', '25', '30', '2,840', '11', '224', '1,230', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'reviewed all results, and take full responsibility for the content', 'Grassl', '25509625'],
     'MANUSCRIPT.tex': ['43,693', '1,889', '25', '30', '2,840', '11', '224', '1,230', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151', 'reviewed all results, and take full responsibility for the content', 'Grassl', '25509625'],
-    'SUMMARY_KO.md': ['43,693', '1,889', '30', '2,840', '224', 'Kangsu Kim', 'KARMA082@proton.me', '0009-0003-3133-8151'],
     'CITATION.cff': ['given-names: Kangsu', 'KARMA082@proton.me', '0009-0003-3133-8151'],
 }
 # (document, old, new, expected complaint) for --force-fail
@@ -96,7 +95,6 @@ DOC_PLANTS = [
     ('README.md', '1,889', '1,888', 'README.md lacks: 1,889'),
     ('MANUSCRIPT.md', '2,840', '2,848', 'MANUSCRIPT.md lacks: 2,840'),
     ('MANUSCRIPT.tex', '43,693', '43,698', 'MANUSCRIPT.tex lacks: 43,693'),
-    ('SUMMARY_KO.md', '224', '228', 'SUMMARY_KO.md lacks: 224'),
     ('CITATION.cff', '0009-0003-3133-8151', '0009-0003-3133-8158', 'CITATION.cff lacks: 0009-0003-3133-8151'),
 ]
 DEFINITIONS = 'src/BinaryQECC/Definitions.lean'
@@ -132,9 +130,6 @@ DISALLOWED = re.compile('[^\n\x20-\x7e' + ''.join('\\U%08x-\\U%08x' % r for r in
 NOT_ASCII = re.compile('[^\n\x20-\x7e]')
 BINARY = {'MANUSCRIPT.pdf'}
 ASCII_ONLY = {'verify.py', 'lakefile.toml', 'lean-toolchain', '.gitattributes', 'SHA256SUMS.txt', 'LICENSE'}
-# SUMMARY_KO.md may also contain Hangul (syllables, jamo, compatibility jamo)
-KOREAN = {'SUMMARY_KO.md'}
-DISALLOWED_KO = re.compile('[^\n\x20-\x7e\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3' + ''.join('\\U%08x-\\U%08x' % r for r in ALLOWED) + ']')
 FILE_NAME = re.compile(r'^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$')
 DIAGNOSTIC = re.compile(r'(?im)(?:^|:\d+:\d+:\s*)(warning|error):')
 
@@ -270,7 +265,7 @@ def check_clean(files):
         if '\r' in text:
             need(text.count('\r') == text.count('\r\n') == text.count('\n'), '%s: mixed line endings or bare CR' % f)
             text = text.replace('\r\n', '\n')
-        m = (DISALLOWED_KO if f in KOREAN else DISALLOWED).search(text)
+        m = DISALLOWED.search(text)
         if m is not None:
             code = ord(m.group())
             kind = 'control character' if code < 0x20 or 0x7f <= code < 0xa0 else 'character outside the allowed blocks'
