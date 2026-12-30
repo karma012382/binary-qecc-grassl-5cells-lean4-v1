@@ -1,4 +1,4 @@
-# binary-qecc-grassl-5cells-lean4 (v1)
+# binary-qecc-grassl-5cells-lean4 (v1.0.1)
 
 **No `[[n, n−9, 4]]` qubit stabilizer code exists for `n = 34, 35, 36, 37, 38`**, proved in Lean 4
 (v4.37.1) without Mathlib and without any axiom.
@@ -14,7 +14,7 @@ Grassl's table, the largest minimum distance of a qubit stabilizer code in each 
 In the same row `n − k = 9` of Grassl's table (accessed 2026-12-27), the cells `[[29,20]]` to `[[33,24]]` and `[[39,30]]` still have lower bound 3 and upper bound 4. The upper bound for `[[40,31]]` is 3.
 
 **Author:** Kangsu Kim (KΛRMA Research), ORCID [0009-0003-3133-8151](https://orcid.org/0009-0003-3133-8151),
-KARMA082@proton.me. 2026-12-27. **License:** MIT (see `LICENSE`).
+KARMA082@proton.me. Version 1.0.1 · 2026-12-30. **License:** MIT (see `LICENSE`).
 
 **AI-assisted research disclosure:** Large language models—Claude Opus (Anthropic), Gemini (Google), and GPT/Codex (OpenAI)—were used in this research for proof and certificate search, exact-integer verification, axiom-free Lean 4 formalization, and manuscript drafting and editing. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.
 
@@ -105,8 +105,7 @@ Requirements: [elan](https://github.com/leanprover/elan) (the file `lean-toolcha
     python verify.py               # all checks; ends with BAD=0 and EXIT=0
     python verify.py --force-fail  # plants faults one at a time; ends with EXIT=1
 
-`verify.py` prints ASCII only. It checks the file list and `SHA256SUMS.txt`,
-the Lean sources (no `sorry`, `axiom`, `native_decide`, `unsafe`, ...; imports only
+`verify.py` prints ASCII only. It checks the file list and `SHA256SUMS.txt`, the Lean sources (no `sorry`, `axiom`, `native_decide`, `unsafe`, ...; imports only
 inside the package), runs the integer checker `check/integer_check.py` (`CHECKS=43,693`, `BAD=0`,
 `FloatOps=0`), checks the documents and `MANUSCRIPT.tex`, builds the 30 modules serially
 (`autoImplicit=false`, `warningAsError=true`), runs `#print axioms` on the 11 theorems above
@@ -125,12 +124,12 @@ A run from a fresh copy takes about 12 to 20 minutes, depending on the machine. 
 - `src/BinaryQECC/Foundations/` (arithmetic, rings, sums), `Coding/` (Krawtchouk numbers, additive
   codes and the MacWilliams identity, shadows), `Method/` (moments, global and local steps, branches,
   pair counts, the passage from qubits to `GF(4)`), `Certificates/` (the integer multipliers).
-- `data/certificates.json` — the same multipliers as JSON; `check/integer_check.py` — independent
+- `data/certificates.json` — the same multipliers as JSON; `check/integer_check.py` — separate
   exact-integer checks (Krawtchouk numbers, enumerators of small codes, moments, every step of every
   branch).
 - `STATEMENTS.txt` — exact statements; `tools/` — the axiom scans and the statement printer.
 - `MANUSCRIPT.md`, `MANUSCRIPT.tex` — the paper; `MANUSCRIPT.pdf` — the paper compiled from `MANUSCRIPT.tex`
-  (Tectonic 0.17.0).
+  (pdfLaTeX).
 - `SHA256SUMS.txt` — file hashes; `verify.py` — the checker; `CITATION.cff` — citation metadata.
 
 ## References

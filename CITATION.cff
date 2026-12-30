@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this package, please cite it as below."
 title: "No qubit stabilizer code [[n, n-9, 4]] for 34 <= n <= 38: an axiom-free Lean 4 proof"
-version: "1.0.0"
-date-released: 2026-12-27
+version: "1.0.1"
+date-released: 2026-12-30
 license: MIT
 type: software
 authors:

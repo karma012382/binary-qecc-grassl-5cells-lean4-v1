@@ -1,6 +1,6 @@
 # No qubit stabilizer code [[n, n−9, 4]] for 34 ≤ n ≤ 38: an axiom-free Lean 4 proof
 
-Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me · 2026-12-27
+Kangsu Kim (KΛRMA Research) · ORCID 0009-0003-3133-8151 · KARMA082@proton.me · Version 1.0.1 · 2026-12-30
 
 ## Abstract
 
@@ -31,7 +31,7 @@ In the same row `n − k = 9` of Grassl's table (accessed 2026-12-27), the cells
 at most 3.
 
 The theorem includes degenerate codes. The lower bound `d = 3` is attained by the codes listed in
-[Gr]; they are not part of this work. The upper bounds of [Gr] for `n ≤ 100` come mostly from
+[Gr]. The upper bounds of [Gr] for `n ≤ 100` come mostly from
 linear programming with the enumerator and shadow constraints (a program of E. Rains, see [Gr]). The
 proof below adds two kinds of inequalities to these constraints: moment inequalities relative to a
 fixed element of the stabilizer, and, for the even branch of `[[34,25]]`, pair counts of the elements of
@@ -162,14 +162,14 @@ The Lean development has 30 modules, Lean 4.37.1 core only, built serially with
 `autoImplicit=false` and `warningAsError=true`. `verify.py` runs `#print axioms` on all 1,889
 declarations of the package and traces every declaration directly to the constants it uses
 (1,230 theorems, 0 axioms; compiler auxiliaries are counted separately). The package is exported
-with `leanexport` and accepted by the reference checker `leanchecker` and by the independent kernel
+with `leanexport` and accepted by the reference checker `leanchecker` and by the checker
 `nanoda` with `permitted_axioms []` (2,840 declarations). The statements of the 11 theorems
 and the 25 definitions they depend on are printed by Lean and compared with `STATEMENTS.txt`.
 `verify.py --force-fail` plants faults one at a time (a `sorry`, an axiom, a weakened statement, a
 changed literal in the export, a changed byte, a planted error in each row of the integer checker,
 and others) and checks that each one is rejected.
 
-## 6. Independent integer checks
+## 6. Integer checks
 
 `check/integer_check.py` uses Python integers only (no floating-point operation) and shares no code
 with the Lean development. It recomputes the Krawtchouk numbers in two ways, verifies the
@@ -193,7 +193,7 @@ For `n − k = 10`, Bartoli, Marcugini and Pambianco (arXiv:0912.4461) ruled out
 
 ## AI-assisted research disclosure
 
-Large language models—Claude Opus (Anthropic), Gemini (Google), and GPT/Codex (OpenAI)—were used in this research for proof and certificate search, exact-integer verification, axiom-free Lean 4 formalization, and manuscript drafting and editing, with independent cross-verification by models from separate providers. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.
+Large language models—Claude Opus (Anthropic), Gemini (Google), and GPT/Codex (OpenAI)—were used in this research for proof and certificate search, exact-integer verification, axiom-free Lean 4 formalization, and manuscript drafting and editing. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.
 
 ## References
 
