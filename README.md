@@ -16,7 +16,7 @@ In the same row `n − k = 9` of Grassl's table (accessed 2026-12-27), the cells
 **Author:** Kangsu Kim (KΛRMA Research), ORCID [0009-0003-3133-8151](https://orcid.org/0009-0003-3133-8151),
 KARMA082@proton.me. 2026-12-27. **License:** MIT (see `LICENSE`).
 
-**AI-assisted research disclosure:** Large language models—Claude Opus (Anthropic), Gemini (Google), and GPT/Codex (OpenAI)—were used in this research for proof and certificate search, exact-integer verification, axiom-free Lean 4 formalization, and manuscript drafting and editing, with independent cross-verification by models from separate providers. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.
+**AI-assisted research disclosure:** Large language models—Claude Opus (Anthropic), Gemini (Google), and GPT/Codex (OpenAI)—were used in this research for proof and certificate search, exact-integer verification, axiom-free Lean 4 formalization, and manuscript drafting and editing. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.
 
 ## Theorems
 
@@ -85,7 +85,7 @@ stabilizer codes. `MANUSCRIPT.md` gives the details.
   certificates here add, to these linear constraints, the local moment inequalities of fixed words and,
   in one branch, the pair counts.
 - The distance-3 codes `[[34,25,3]]`, …, `[[38,29,3]]` are the constructions listed in Grassl's
-  table; they are not part of this package.
+  table.
 - Recent work on other cells of the table: Sanchez (doi:10.5281/zenodo.25509625, certified bounds
   up to length 60, listing `3..4` for these five cells), de Messieres (doi:10.5281/zenodo.25250682,
   explicit codes at lengths 74 to 99 and three distance-4 cells), Turgut
@@ -105,8 +105,8 @@ Requirements: [elan](https://github.com/leanprover/elan) (the file `lean-toolcha
     python verify.py               # all checks; ends with BAD=0 and EXIT=0
     python verify.py --force-fail  # plants faults one at a time; ends with EXIT=1
 
-`verify.py` prints ASCII only. It checks the file list and `SHA256SUMS.txt`, the text hygiene of
-every file, the Lean sources (no `sorry`, `axiom`, `native_decide`, `unsafe`, ...; imports only
+`verify.py` prints ASCII only. It checks the file list and `SHA256SUMS.txt`,
+the Lean sources (no `sorry`, `axiom`, `native_decide`, `unsafe`, ...; imports only
 inside the package), runs the integer checker `check/integer_check.py` (`CHECKS=43,693`, `BAD=0`,
 `FloatOps=0`), checks the documents and `MANUSCRIPT.tex`, builds the 30 modules serially
 (`autoImplicit=false`, `warningAsError=true`), runs `#print axioms` on the 11 theorems above
@@ -130,7 +130,7 @@ A run from a fresh copy takes about 12 to 20 minutes, depending on the machine. 
   branch).
 - `STATEMENTS.txt` — exact statements; `tools/` — the axiom scans and the statement printer.
 - `MANUSCRIPT.md`, `MANUSCRIPT.tex` — the paper; `MANUSCRIPT.pdf` — the paper compiled from `MANUSCRIPT.tex`
-  (Tectonic 0.17.0); `SUMMARY_KO.md` — summary in Korean.
+  (Tectonic 0.17.0).
 - `SHA256SUMS.txt` — file hashes; `verify.py` — the checker; `CITATION.cff` — citation metadata.
 
 ## References
