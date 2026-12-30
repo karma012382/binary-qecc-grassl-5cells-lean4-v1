@@ -147,3 +147,7 @@ A run from a fresh copy takes about 12 to 20 minutes, depending on the machine. 
   theory, Phys. Rev. Lett. 78 (1997) 1600–1602.
 - [Sa] B. Sanchez, Certified distance bounds for additive stabilizer codes through length sixty,
   Zenodo, doi:10.5281/zenodo.25509625 (2026).
+
+## Contact
+
+If you build on these results, please cite this release and let us know: https://thebenchmarque.com/karma-research#krForm
